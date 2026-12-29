@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="es" data-skin="Violeta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YasFroRdz v0.19.7 — Trading Journal</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-meta">CFD &bull; USD &bull; Base de datos local &bull; Offline</span>
+      </div>
+      <div class="topbar-center">
+        <div class="search-wrap">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+          </svg>
+          <input id="globalSearch" type="text" placeholder="Buscar activo, cuenta, estrategia o nota..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="topExportCsvBtn" class="ghost-btn compact" title="Exportar operaciones a CSV">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>CSV</span>
+        </button>
+        <button id="topBackupDbBtn" class="ghost-btn compact" title="Descargar copia de seguridad .db">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+            <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path>
+            <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"></path>
+          </svg>
+          <span>Backup</span>
+        </button>
+        <div class="win-controls-group" role="group" aria-label="Controles de ventana">
+          <button id="topCompactBtn" type="button" class="ghost-btn compact win-btn" title="Modo compacto / flotante encima de MT5 o TradingView (en Windows 11 también puedes usar — / □ / ✕ y arrastrar cualquier borde)">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <rect x="12" y="12" width="7" height="6" rx="1" fill="currentColor" stroke="none" />
+            </svg>
+            <span class="win-btn-label">Compacto</span>
+          </button>
+          <button id="topFullscreenBtn" type="button" class="ghost-btn compact win-btn" title="Pantalla completa">
+            <svg class="icon-sm" id="topFullscreenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <button id="topShutdownBtn" class="ghost-btn compact danger-hover" title="Cerrar servidor y aplicación">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v10M18.36 6.64a9 9 0 11-12.73 0" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand-block">
+          <!-- Official YasFroRdz Logo -->
+          <div class="brand-logo">
+            <div class="seraph-stage seraph-stage-sidebar" role="img" aria-label="YasFroRdz">
+              <img class="seraph-img seraph-closed" src="/assets/seraph_closed.webp" alt="YasFroRdz" />
+              <img class="seraph-img seraph-open" src="/assets/seraph_open.webp" alt="" aria-hidden="true" />
+            </div>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">YasFroRdz</span>
+            <span class="brand-ver">v0.19.7 &bull; Local</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" id="mainNav">
+          <button class="nav-item active" data-view="panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>Panel</span>
+          </button>
+          <button class="nav-item" data-view="operaciones">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M8 19V5m0 0L4.5 8.5M8 5l3.5 3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 5v14m0 0l-3.5-3.5M16 19l3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Operaciones</span>
+          </button>
+          <button class="nav-item" data-view="calendario">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="4" width="18" height="17" rx="2.5"/>
+              <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/>
+              <path d="M8 14h2M14 14h2M8 17h2" stroke-linecap="round"/>
+            </svg>
+            <span>Calendario</span>
+          </button>
+          <button class="nav-item" data-view="analisis">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M4 19V9M10 19V5M16 19v-7M22 19v-4" stroke-linecap="round"/>
+            </svg>
+            <span>Análisis</span>
+          </button>
+          <button class="nav-item" data-view="psicologia">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+              <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+              <path d="M12 5v13"/>
+              <path d="M9 10a2 2 0 0 1 3 0"/>
+              <path d="M15 10a2 2 0 0 0-3 0"/>
+              <path d="M8.5 14a2 2 0 0 0 3.5-1"/>
+              <path d="M15.5 14a2 2 0 0 1-3.5-1"/>
+            </svg>
+            <span>Psicología</span>
+          </button>
+          <button class="nav-item" data-view="cuentas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+            <span>Cuentas</span>
+          </button>
+          <button class="nav-item" data-view="activos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 7h6v6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Activos</span>
+          </button>
+          <button class="nav-item" data-view="configuracion">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09c-.66 0-1.25.4-1.51 1z"/>
+            </svg>
+            <span>Configuración</span>
+          </button>
+        </nav>
+
+        <!-- Bottom Skin Selector + Profile -->
+        <div class="sidebar-footer">
+          <div class="skin-picker">
+            <label for="skinSelect">Skin / Tema</label>
+            <div class="skin-select-wrap">
+              <span class="skin-dot" id="skinDot"></span>
+              <select id="skinSelect" aria-label="Seleccionar skin o tema">
+                <option value="Violeta">Violeta</option>
+                <option value="Tornasol">Tornasol</option>
+                <option value="Jade">Jade</option>
+                <option value="Blanco">Blanco</option>
+                <option value="Obsidiana Violeta">Obsidiana Violeta</option>
+              </select>
+            </div>
+            <div class="skin-swatches" id="skinSwatches">
+              <button type="button" class="swatch swatch-violeta active" data-skin="Violeta" title="Violeta"></button>
+              <button type="button" class="swatch swatch-grisaceo" data-skin="Tornasol" title="Tornasol"></button>
+              <button type="button" class="swatch swatch-negro" data-skin="Jade" title="Jade"></button>
+              <button type="button" class="swatch swatch-blanco" data-skin="Blanco" title="Blanco"></button>
+              <button type="button" class="swatch swatch-obsidiana-violeta" data-skin="Obsidiana Violeta" title="Obsidiana Violeta"></button>
+            </div>
+          </div>
+
+          <div class="profile-chip">
+            <div class="avatar">Y</div>
+            <div class="profile-info">
+              <span class="profile-name">YasFroRdz</span>
+              <span class="profile-sub"><i class="online-dot"></i> Base local activa</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Content Stage -->
+      <main class="content">
+        <!-- Versículo del día (franja superior, 100% offline) -->
+        <div id="panelVerseCard" class="verse-banner">
+          <div class="verse-left">
+            <div class="bible-stage-wrap">
+              <div class="bible-stage" aria-hidden="true">
+                <img class="bible-img bible-idle" src="/assets/bible_idle.webp" alt="" />
+                <img class="bible-img bible-glow" src="/assets/bible_glow.webp" alt="" />
+              </div>
+            </div>
+            <div class="verse-content">
+              <span class="verse-kicker">Versículo del día</span>
+              <blockquote class="verse-text" id="panelVerseText"></blockquote>
+              <cite class="verse-ref" id="panelVerseRef"></cite>
+            </div>
+          </div>
+          <button type="button" class="ghost-btn compact verse-next-btn" id="panelVerseNextBtn" title="Ver otro versículo">
+            Otro versículo
+          </button>
+        </div>
+
+        <!-- ===================== VIEW: PANEL ===================== -->
+        <section id="view-panel" class="view active">
+          <div class="page-head row-between">
+            <div>
+              <h1 class="page-title">Panel</h1>
+              <span class="head-sub" id="panelAccountBadge">Todas las cuentas activas</span>
+            </div>
+            <div class="panel-filter-strip">
+              <div class="inline-select">
+                <label for="panelAccountSelect">Cuenta</label>
+                <select id="panelAccountSelect"><option value="">Todas las cuentas</option></select>
+              </div>
+              <div class="inline-select">
+                <label for="panelAssetSelect">Activo</label>
+                <select id="panelAssetSelect"><option value="">Todos los activos</option></select>
+              </div>
+              <button type="button" class="ghost-btn compact hidden" id="panelResetFilterBtn">Ver todo</button>
+            </div>
+          </div>
+
+          <!-- 5 KPI Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card neon-border">
+              <div class="kpi-label">Balance Estimado</div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpiBalance">$0.00</span>
+                <span class="kpi-unit">USD</span>
+              </div>
+              <div class="kpi-badge teal" id="kpiStreakBadge">Sin racha</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-label">P/L Neto</div>
+              <div class="kpi-row-flex">
+                <div>
+                  <div class="kpi-value-row">
+                    <span class="kpi-value positive" id="kpiNetPnl">+$0.00</span>
+                    <span class="kpi-unit">USD</span>
+                  </div>
+                  <div class="kpi-sub" id="kpiAvgHint">Expectancy: $0.00</div>
+                </div>
+                <svg id="pnlSparkline" class="sparkline" viewBox="0 0 92 38"></svg>
+              </div>
+            </article>
+
+            <article class="kpi-card neon-border">
+              <div class="kpi-row-flex">
+                <div>
+                  <div class="kpi-label">Win Rate</div>
+                  <div class="kpi-value" id="kpiWinRate">0.0%</div>
+                  <div class="kpi-sub" id="kpiWlBe">
+                    <span class="t-win">0 WIN</span> / <span class="t-loss">0 LOSS</span> / <span class="t-be">0 BE</span>
+                  </div>
+                </div>
+                <div class="donut-wrap">
+                  <svg id="winRateDonut" viewBox="0 0 64 64" width="60" height="60">
+                    <defs>
+                      <linearGradient id="donutGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="var(--accent-primary)"/>
+                        <stop offset="100%" stop-color="var(--accent-secondary)"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="donut-track" cx="32" cy="32" r="24" fill="none" stroke-width="6.5"/>
+                    <circle id="winRateArc" cx="32" cy="32" r="24" fill="none" stroke="url(#donutGrad)" stroke-width="6.5" stroke-linecap="round" transform="rotate(-90 32 32)" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+                  </svg>
+                </div>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-label">Total Operaciones</div>
+              <div class="kpi-value" id="kpiTotalTrades">0</div>
+              <div class="pill-pair">
+                <span class="pill-stat win" id="kpiWinCount">Win: 0</span>
+                <span class="pill-stat loss" id="kpiLossCount">Loss: 0</span>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-label">Profit Factor</div>
+              <div class="kpi-value sm" id="kpiProfitFactor">0.00</div>
+              <div class="kpi-label mt-6">Max Drawdown</div>
+              <div class="kpi-dd" id="kpiMaxDd">$0.00 (0.00%)</div>
+            </article>
+          </div>
+
+          <!-- Center 2 Columns -->
+          <div class="panel-grid">
+            <div class="panel-left">
+              <!-- Equity Curve Card -->
+              <article class="card chart-card">
+                <div class="card-head">
+                  <h2>Curva de Equity &bull; <span id="chartOpsCount">0 operaciones</span></h2>
+                  <span class="chart-hint">Pasa el cursor sobre la curva para inspeccionar</span>
+                </div>
+                <div class="equity-container" id="panelEquityWrap"></div>
+              </article>
+
+              <!-- Recent Activity Card -->
+              <article class="card">
+                <div class="card-head">
+                  <h2>Actividad Reciente</h2>
+                  <button class="link-btn" data-goto="operaciones">Ver todas &rarr;</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Fecha</th>
+                        <th>Cuenta</th>
+                        <th>Activo</th>
+                        <th>Dirección</th>
+                        <th>Volumen</th>
+                        <th>P/L Neto</th>
+                        <th>Origen</th>
+                        <th>Resultado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recentActivityBody"></tbody>
+                  </table>
+                </div>
+              </article>
+
+              <!-- Desglose Manual (Por cuenta / Por activo) -->
+              <article class="card">
+                <div class="card-head compact">
+                  <h2>Desglose manual</h2>
+                  <div class="bd-tabs" id="panelBdTabs">
+                    <button type="button" class="bd-tab active" data-tab="account">Por cuenta</button>
+                    <button type="button" class="bd-tab" data-tab="asset">Por activo</button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead id="panelBdHead"></thead>
+                    <tbody id="panelBdBody"></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+
+            <!-- Right: Quick Register Trade -->
+            <aside class="card quick-form-card neon-border">
+              <div class="card-head">
+                <h2>Registrar Operación cerrada</h2>
+                <button type="button" class="link-btn" id="quickResetBtn">+ Nueva</button>
+              </div>
+              <form id="quickTradeForm" class="compact-form">
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>Cuenta</label>
+                    <select id="qAccount" required></select>
+                  </div>
+                  <div class="field">
+                    <label>Activo</label>
+                    <select id="qAsset" required></select>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>Volumen (lotes)</label>
+                    <input id="qVolume" type="number" step="0.01" min="0.01" value="0.01" required />
+                  </div>
+                  <div class="field">
+                    <label>Dirección</label>
+                    <div class="seg-toggle" id="qDirToggle">
+                      <button type="button" class="seg-btn active-buy" data-val="BUY">BUY</button>
+                      <button type="button" class="seg-btn" data-val="SELL">SELL</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>Entrada</label>
+                    <input id="qEntry" type="number" step="any" placeholder="2032.50" required />
+                  </div>
+                  <div class="field">
+                    <label>Salida</label>
+                    <input id="qExit" type="number" step="any" placeholder="2034.20" required />
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>Stop Loss</label>
+                    <input id="qSl" type="number" step="any" placeholder="Opcional" />
+                  </div>
+                  <div class="field">
+                    <label>Take Profit</label>
+                    <input id="qTp" type="number" step="any" placeholder="Opcional" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>P/L Neto Real USD <span class="muted">(opcional, si se deja vacío se estima)</span></label>
+                  <input id="qPnlReal" type="number" step="0.01" placeholder="Ej. 15.00 o -6.50" />
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label>Psico / Emoción</label>
+                    <span class="slider-val" id="qIntensityLabel">5/10</span>
+                  </div>
+                  <input id="qIntensity" type="range" min="1" max="10" value="5" class="neon-slider" />
+                  <div class="form-row-2 mt-6">
+                    <select id="qEmotionBefore" title="Emoción antes"></select>
+                    <select id="qEmotionAfter" title="Emoción después"></select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Checklist rápido</label>
+                  <div class="pill-toggles" id="qBehaviorPills"></div>
+                </div>
+
+                <button type="submit" class="btn-gradient full">
+                  <span>&#10003; Guardar operación y calcular P/L</span>
+                </button>
+              </form>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: OPERACIONES ===================== -->
+        <section id="view-operaciones" class="view">
+          <div class="page-head row-between">
+            <div>
+              <h1>Operaciones &bull; Registro e Historial</h1>
+              <span class="head-sub">Gestión y registro de operaciones cerradas</span>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="btn-teal" id="opsNewBtn">+ Registrar Operación</button>
+              <button type="button" class="ghost-btn mt5-trigger-btn" id="opsMt5SyncBtn">Sincronizar MT5</button>
+              <button type="button" class="ghost-btn" id="opsExportCsvBtn">Exportar CSV</button>
+              <button type="button" class="ghost-btn" id="opsBackupBtn">Copia de seguridad</button>
+            </div>
+          </div>
+
+          <!-- 3-Column Registration Card -->
+          <article class="card neon-border ops-form-card">
+            <div class="card-head">
+              <h2 id="opsFormTitle">Registrar Operación Cerrada</h2>
+              <button type="button" class="link-btn hidden" id="opsCancelEditBtn">Cancelar edición</button>
+            </div>
+            <form id="opsTradeForm">
+              <input type="hidden" id="opsEditId" value="" />
+              <div class="ops-cols-3">
+                <!-- Col 1: Datos -->
+                <div class="sub-panel">
+                  <h3>Datos de la Operación</h3>
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label>Cuenta</label>
+                      <select id="opsAccount" required></select>
+                    </div>
+                    <div class="field">
+                      <label>Activo</label>
+                      <select id="opsAsset" required></select>
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label>Dirección</label>
+                      <div class="seg-toggle" id="opsDirToggle">
+                        <button type="button" class="seg-btn active-buy" data-val="BUY">BUY</button>
+                        <button type="button" class="seg-btn" data-val="SELL">SELL</button>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Volumen (lotes)</label>
+                      <input id="opsVolume" type="number" step="0.01" min="0.01" value="0.01" required />
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label>Entrada</label>
+                      <input id="opsEntry" type="number" step="any" required />
+                    </div>
+                    <div class="field">
+                      <label>Salida</label>
+                      <input id="opsExit" type="number" step="any" required />
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label>Stop Loss</label>
+                      <input id="opsSl" type="number" step="any" />
+                    </div>
+                    <div class="field">
+                      <label>Take Profit</label>
+                      <input id="opsTp" type="number" step="any" />
+                    </div>
+                  </div>
+                  <div class="form-row-3">
+                    <div class="field">
+                      <label for="opsCommission">Comisión USD</label>
+                      <input id="opsCommission" type="number" step="0.01" min="0" placeholder="0.00" />
+                    </div>
+                    <div class="field">
+                      <label for="opsSwap">Swap USD</label>
+                      <input id="opsSwap" type="number" step="0.01" placeholder="0.00" />
+                    </div>
+                    <div class="field">
+                      <label for="opsFee" title="Negativo = coste (ej. -2.50), positivo = abono">Fee / ajuste USD (neg. = coste)</label>
+                      <input id="opsFee" type="number" step="0.01" placeholder="ej. -2.50" />
+                    </div>
+                  </div>
+                  <div class="form-row-2">
+                    <div class="field">
+                      <label>P/L Neto Real Broker USD</label>
+                      <input id="opsPnlReal" type="number" step="0.01" placeholder="Opcional" />
+                    </div>
+                    <div class="field">
+                      <label>Fecha / Hora cierre</label>
+                      <input id="opsClosedAt" type="datetime-local" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Col 2: Estrategia y Psicología -->
+                <div class="sub-panel">
+                  <h3>Estrategia y Psicología</h3>
+                  <div class="field">
+                    <label>Estrategia</label>
+                    <select id="opsStrategy"></select>
+                  </div>
+                  <div class="field">
+                    <div class="label-row">
+                      <label>Intensidad emocional (1-10)</label>
+                      <span class="slider-val" id="opsIntensityLabel">5/10 - Moderada</span>
+                    </div>
+                    <input id="opsIntensity" type="range" min="1" max="10" value="5" class="neon-slider" />
+                  </div>
+                  <div class="form-row-3">
+                    <div class="field">
+                      <label>Antes</label>
+                      <select id="opsEmoBefore"></select>
+                    </div>
+                    <div class="field">
+                      <label>Durante</label>
+                      <select id="opsEmoDuring"></select>
+                    </div>
+                    <div class="field">
+                      <label>Después</label>
+                      <select id="opsEmoAfter"></select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Notas</label>
+                    <textarea id="opsNotes" rows="3" placeholder="Entrada limpia en soporte confirmado H1, salida manual en TP1..."></textarea>
+                  </div>
+                </div>
+
+                <!-- Col 3: Reglas y Checklist -->
+                <div class="sub-panel flex-col-between">
+                  <div>
+                    <div class="flex-between" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                      <h3 style="margin:0;">Reglas y Checklist de Gestión</h3>
+                      <button type="button" id="opsClearPsyBtn" class="ghost-btn compact" title="Dejar los flags psicológicos en NULL para excluir esta operación de Psicología">Marcar como sin evaluar</button>
+                    </div>
+                    <div class="pill-toggles grid-2" id="opsBehaviorPills"></div>
+                  </div>
+                  <button type="submit" class="btn-gradient full mt-12">
+                    <span id="opsSubmitLabel">&#10003; Guardar operación y calcular P/L</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </article>
+
+          <!-- Filter Bar -->
+          <article class="card filter-card">
+            <div class="card-head compact">
+              <h2>Buscar y filtrar historial</h2>
+              <div class="origin-legend">
+                <span class="origin-badge real">REAL / manual</span>
+                <span class="origin-badge estimado">ESTIMADO / automático</span>
+                <span class="origin-badge unknown">NO IDENTIFICADO</span>
+              </div>
+            </div>
+            <div class="filter-bar">
+              <div class="field">
+                <label>Cuenta</label>
+                <select id="fAccount"><option value="">Todas las cuentas</option></select>
+              </div>
+              <div class="field">
+                <label>Activo</label>
+                <select id="fAsset"><option value="">Todos los activos</option></select>
+              </div>
+              <div class="field">
+                <label>Origen P/L</label>
+                <select id="fOrigin">
+                  <option value="">Todos los orígenes</option>
+                  <option value="REAL">REAL</option>
+                  <option value="ESTIMADO">ESTIMADO</option>
+                  <option value="NO IDENTIFICADO">NO IDENTIFICADO</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Desde</label>
+                <input id="fDateFrom" type="date" />
+              </div>
+              <div class="field">
+                <label>Hasta</label>
+                <input id="fDateTo" type="date" />
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="btn-teal" id="applyFiltersBtn">&#10003; Aplicar filtros</button>
+                <button type="button" class="ghost-btn" id="clearFiltersBtn">Limpiar</button>
+              </div>
+            </div>
+            <div class="filter-summary" id="filterSummary">Resultados: 0 operaciones</div>
+          </article>
+
+          <!-- Full History Table -->
+          <article class="card">
+            <div class="card-head">
+              <h2>Historial de Operaciones</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Fecha / Hora</th>
+                    <th>Cuenta</th>
+                    <th>Activo</th>
+                    <th>Dirección</th>
+                    <th>Lotes</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th>P/L Bruto</th>
+                    <th>P/L Neto</th>
+                    <th>Origen P/L</th>
+                    <th>Resultado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="opsTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================== VIEW: CALENDARIO ===================== -->
+        <section id="view-calendario" class="view">
+          <div class="page-head row-between">
+            <div>
+              <h1>Calendario de Trading</h1>
+              <span class="head-sub">Rendimiento diario, resumen semanal y reflexiones guardadas</span>
+            </div>
+            <div class="head-actions">
+              <div class="cal-month-nav">
+                <button type="button" class="ghost-btn compact" id="calPrevBtn" title="Mes anterior">&#9664;</button>
+                <span class="cal-month-label" id="calMonthLabel">Diciembre 2026</span>
+                <button type="button" class="ghost-btn compact" id="calNextBtn" title="Mes siguiente">&#9654;</button>
+              </div>
+              <button type="button" class="btn-teal" id="calTodayBtn">Hoy</button>
+            </div>
+          </div>
+
+          <article class="card filter-card">
+            <div class="filter-bar">
+              <div class="field">
+                <label>Cuenta</label>
+                <select id="calAccount"><option value="">Todas las cuentas</option></select>
+              </div>
+              <div class="field">
+                <label>Activo</label>
+                <select id="calAsset"><option value="">Todos los activos</option></select>
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="ghost-btn" id="calRefreshBtn">Actualizar</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="kpi-grid cols-6" id="calKpiGrid"></div>
+
+          <article class="card cal-board-card">
+            <div class="cal-header-row">
+              <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+              <div class="cal-week-head">Semana</div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </article>
+        </section>
+
+        <!-- ===================== VIEW: ANÁLISIS ===================== -->
+        <section id="view-analisis" class="view">
+          <div class="page-head">
+            <h1>Análisis de Rendimiento</h1>
+            <span class="head-sub">Comparativa por periodo, activo y curva de equity</span>
+          </div>
+
+          <article class="card filter-card">
+            <div class="an-quick-chips" id="anQuickChips" role="group" aria-label="Rangos rápidos de análisis">
+              <button type="button" class="an-chip" data-period="1d">Hoy (1d)</button>
+              <button type="button" class="an-chip" data-period="2d">2 días</button>
+              <button type="button" class="an-chip" data-period="3d">3 días</button>
+              <button type="button" class="an-chip" data-period="5d">5 días</button>
+              <button type="button" class="an-chip" data-period="7d">Semanal (7d)</button>
+              <button type="button" class="an-chip" data-period="10d">10 días</button>
+              <button type="button" class="an-chip active" data-period="30d">Mensual (30d)</button>
+              <button type="button" class="an-chip" data-period="all">Todo</button>
+            </div>
+            <div class="filter-bar">
+              <div class="field">
+                <label for="anAccount">Cuenta</label>
+                <select id="anAccount"><option value="">Todas las cuentas</option></select>
+              </div>
+              <div class="field">
+                <label for="anAsset">Activo</label>
+                <select id="anAsset"><option value="">Todos los activos</option></select>
+              </div>
+              <div class="field">
+                <label for="anPeriod">Periodo</label>
+                <select id="anPeriod">
+                  <option value="1d">Hoy (1 día)</option>
+                  <option value="2d">Últimos 2 días</option>
+                  <option value="3d">Últimos 3 días</option>
+                  <option value="5d">Últimos 5 días</option>
+                  <option value="7d">Semanal (7 días)</option>
+                  <option value="10d">Últimos 10 días</option>
+                  <option value="30d" selected>Mensual (30 días)</option>
+                  <option value="this_month">Este mes</option>
+                  <option value="90d">Últimos 90 días</option>
+                  <option value="ytd">Año actual (YTD)</option>
+                  <option value="all">Todo el historial</option>
+                  <option value="custom">Rango personalizado</option>
+                </select>
+              </div>
+              <div class="field" id="anDateFromWrap">
+                <label for="anDateFrom">Desde</label>
+                <input id="anDateFrom" type="date" />
+              </div>
+              <div class="field" id="anDateToWrap">
+                <label for="anDateTo">Hasta</label>
+                <input id="anDateTo" type="date" />
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="btn-teal" id="anApplyBtn">Aplicar</button>
+              </div>
+            </div>
+            <div class="an-compare-bar">
+              <div class="field an-compare-select-field">
+                <label for="anCompareMode">Comparar con</label>
+                <select id="anCompareMode">
+                  <option value="none" selected>Sin comparar</option>
+                  <option value="previous">Periodo anterior equivalente</option>
+                  <option value="custom">Rango personalizado</option>
+                </select>
+              </div>
+              <div class="an-compare-dates hidden" id="anCompareDatesWrap">
+                <div class="field">
+                  <label for="anCompareFrom">Periodo B — Desde</label>
+                  <input id="anCompareFrom" type="date" />
+                </div>
+                <div class="field">
+                  <label for="anCompareTo">Periodo B — Hasta</label>
+                  <input id="anCompareTo" type="date" />
+                </div>
+              </div>
+            </div>
+            <div class="filter-summary" id="anPeriodRange"></div>
+            <div class="an-error-msg hidden" id="anErrorMsg"></div>
+          </article>
+
+          
+
+          <div class="kpi-grid cols-4" id="anKpiGrid"></div>
+
+          <article class="card neon-border hidden" id="anCompareCard">
+            <div class="card-head">
+              <h2>Comparativa de Estadísticas (A vs B)</h2>
+              <span class="chart-hint" id="anCompareSub"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table an-compare-table">
+                <thead>
+                  <tr>
+                    <th>Métrica</th>
+                    <th>Actual (A)</th>
+                    <th>Comparado (B)</th>
+                    <th>Variación</th>
+                  </tr>
+                </thead>
+                <tbody id="anCompareBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          
+
+          <article class="card chart-card">
+            <div class="card-head">
+              <h2>Curva de Equity del Periodo</h2>
+              <span class="chart-hint" id="anPrevCompare"></span>
+            </div>
+            <div class="equity-container" id="anEquityWrap"></div>
+          </article>
+
+          <article class="card neon-border">
+            <div class="card-head">
+              <h2>Operaciones realizadas</h2>
+              <span class="chart-hint">Cerradas, según su fecha de cierre</span>
+            </div>
+            <div class="filter-summary">
+              <label>Ver por
+                <select id="actMode">
+                  <option value="day">Día</option>
+                  <option value="month" selected>Mes</option>
+                  <option value="year">Año</option>
+                  <option value="custom">Desde / Hasta</option>
+                  <option value="all">Todo</option>
+                </select>
+              </label>
+              <input type="date" id="actDay" aria-label="Día" />
+              <input type="month" id="actMonth" aria-label="Mes" />
+              <input type="number" id="actYear" min="2000" max="2100" aria-label="Año" />
+              <input type="date" id="actFrom" aria-label="Desde" />
+              <input type="date" id="actTo" aria-label="Hasta" />
+            </div>
+            <div class="kpi-grid cols-4" id="actKpis"></div>
+            <div class="table-wrap" style="max-height:320px;overflow:auto">
+              <table class="data-table">
+                <thead><tr><th>Día</th><th>Operaciones</th><th>Ganadas / Perdidas / BE</th><th>P/L neto</th></tr></thead>
+                <tbody id="actBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Desglose por Cuenta</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Cuenta</th>
+                    <th>Ops</th>
+                    <th>W / L / BE</th>
+                    <th>Win Rate</th>
+                    <th>P/L Neto</th>
+                    <th>PF</th>
+                    <th>Promedio</th>
+                    <th>Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="anAccountBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2>Desglose por Activo</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Activo</th>
+                    <th>Operaciones</th>
+                    <th>Wins</th>
+                    <th>Losses</th>
+                    <th>BE</th>
+                    <th>Win Rate</th>
+                    <th>P/L Neto</th>
+                  </tr>
+                </thead>
+                <tbody id="anAssetBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================== VIEW: PSICOLOGÍA ===================== -->
+        <section id="view-psicologia" class="view">
+          <div class="page-head">
+            <h1>Psicología y Diario</h1>
+            <span class="head-sub">Disciplina, emociones, comportamiento y reflexiones diarias</span>
+          </div>
+
+          <article class="card filter-card">
+            <div class="filter-bar">
+              <div class="field">
+                <label>Cuenta</label>
+                <select id="psAccount"><option value="">Todas las cuentas</option></select>
+              </div>
+              <div class="field">
+                <label>Desde</label>
+                <input id="psDateFrom" type="date" />
+              </div>
+              <div class="field">
+                <label>Hasta</label>
+                <input id="psDateTo" type="date" />
+              </div>
+              <div class="field">
+                <label>Fecha resumen diario</label>
+                <input id="psDay" type="date" />
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="btn-teal" id="psApplyBtn">Analizar</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="kpi-grid cols-4" id="psKpiGrid"></div>
+
+          <article class="card prayer-card">
+            <div class="card-head">
+              <h2>Momento de oración</h2>
+              <span class="badge-pill" id="psPrayerDateBadge">Hoy</span>
+            </div>
+            <form id="psPrayerForm" class="prayer-form">
+              <label class="prayer-check">
+                <input type="checkbox" id="psPrayerCheck" />
+                <span>Oración hecha antes de operar</span>
+              </label>
+              <div class="prayer-input-row">
+                <input id="psPrayerGratitude" type="text" maxlength="300" placeholder="Gratitud o petición del día (opcional)..." />
+                <button type="submit" class="ghost-btn compact" id="psPrayerSaveBtn">Guardar</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card neon-border">
+            <div class="card-head">
+              <h2>Resumen Automático del Día</h2>
+              <span class="badge-pill info" id="psDailyDateBadge">Hoy</span>
+            </div>
+            <p class="daily-summary-text" id="psDailySummaryText"></p>
+          </article>
+
+          <div class="grid-2-eq">
+            <article class="card">
+              <div class="card-head"><h2>Impacto por Comportamiento</h2></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Regla / Error</th>
+                      <th>Veces</th>
+                      <th>%</th>
+                      <th>Win Rate</th>
+                      <th>P/L Neto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="psBehaviorBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><h2>Resultados por Emoción</h2></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Emoción</th>
+                      <th>Ops</th>
+                      <th>Int. Prom.</th>
+                      <th>Win Rate</th>
+                      <th>P/L Neto</th>
+                    </tr>
+                  </thead>
+                  <tbody id="psEmotionBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid-2-eq">
+            <article class="card">
+              <div class="card-head"><h2>Nueva Reflexión Diaria</h2></div>
+              <form id="reflectionForm" class="compact-form">
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>Fecha</label>
+                    <input id="refDate" type="date" required />
+                  </div>
+                  <div class="field">
+                    <label>Estado de ánimo</label>
+                    <select id="refMood"></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="label-row">
+                    <label>Puntuación de disciplina (1-10)</label>
+                    <span class="slider-val" id="refDiscLabel">7/10</span>
+                  </div>
+                  <input id="refDisc" type="range" min="1" max="10" value="7" class="neon-slider" />
+                </div>
+                <div class="field">
+                  <label>¿Cómo seguiste tu plan?</label>
+                  <textarea id="refPlan" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label>Errores cometidos</label>
+                  <textarea id="refMistakes" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label>Lecciones aprendidas</label>
+                  <textarea id="refLessons" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label>Enfoque para mañana</label>
+                  <textarea id="refFocus" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn-gradient full">Guardar reflexión</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><h2>Reflexiones Guardadas</h2></div>
+              <div class="reflections-list" id="reflectionsList"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================== VIEW: CUENTAS ===================== -->
+        <section id="view-cuentas" class="view">
+          <div class="page-head row-between">
+            <div>
+              <h1>Cuentas de Trading</h1>
+              <span class="head-sub">Crea, administra o archiva tus cuentas</span>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="ghost-btn mt5-trigger-btn" id="accMt5SyncBtn">Sincronizar MT5</button>
+            </div>
+          </div>
+
+          <article class="card neon-border">
+            <div class="card-head"><h2>Crear Nueva Cuenta</h2></div>
+            <form id="accountForm" class="filter-bar">
+              <div class="field">
+                <label>Nombre</label>
+                <input id="accName" type="text" placeholder="Ej. Fondeo 50K" required />
+              </div>
+              <div class="field">
+                <label>Broker</label>
+                <input id="accBroker" type="text" placeholder="Ej. IC Markets" />
+              </div>
+              <div class="field">
+                <label>Tipo</label>
+                <select id="accType">
+                  <option value="Live">Live</option>
+                  <option value="Demo">Demo</option>
+                  <option value="Prop">Prop</option>
+                  <option value="Funded">Funded</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Moneda</label>
+                <input id="accCurrency" type="text" value="USD" maxlength="6" />
+              </div>
+              <div class="field">
+                <label>Balance inicial</label>
+                <input id="accBalance" type="number" step="0.01" value="10000" required />
+              </div>
+              <div class="filter-actions">
+                <button type="submit" class="btn-gradient">+ Crear cuenta</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Listado de Cuentas</h2></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Cuenta</th>
+                    <th>Broker</th>
+                    <th>Tipo</th>
+                    <th>Balance Inicial</th>
+                    <th>P/L Neto</th>
+                    <th>Balance Actual</th>
+                    <th>Ops</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="accountsTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================== VIEW: ACTIVOS CFD ===================== -->
+        <section id="view-activos" class="view">
+          <div class="page-head">
+            <h1>Activos</h1>
+            <span class="head-sub">Configura el tamaño de contrato, tick y comisión para el cálculo automático de P/L</span>
+          </div>
+
+          <div class="warning-banner">
+            <strong>Ajuste manual de USD por punto y lote (size):</strong> el valor por punto/lote varía según cada broker (el <code>1.00</code> inicial es solo neutro). El valor que introduzcas manualmente prevalece sobre el valor por defecto y puedes usar cualquier número positivo (por ejemplo <code>10</code>, <code>50</code>, <code>100</code>, <code>1000</code> o decimales) según el tamaño de contrato real de tu broker para que el cálculo coincida con tus ganancias reales. Además, si ingresas el <strong>P/L neto real</strong> en una operación, ese valor siempre tiene prioridad absoluta sobre el estimado.
+          </div>
+
+          <article class="card neon-border">
+            <div class="card-head">
+              <h2>Crear / Editar Activo</h2>
+              <button type="button" class="link-btn" id="assetClearBtn">Limpiar formulario</button>
+            </div>
+            <form id="assetForm" class="compact-form">
+              <div class="field" style="margin-bottom:4px;">
+                <label for="asPicker">Activo (Símbolo — Nombre)</label>
+                <select id="asPicker"></select>
+              </div>
+              <div class="ops-cols-3">
+                <div class="field">
+                  <label>Símbolo</label>
+                  <input id="asSymbol" type="text" placeholder="ej. EURUSD" required />
+                </div>
+                <div class="field">
+                  <label>Nombre</label>
+                  <input id="asName" type="text" placeholder="ej. Euro Dólar" />
+                </div>
+                <div class="field">
+                  <label>Categoría</label>
+                  <select id="asCategory">
+                    <option value="Commodity">Commodity</option>
+                    <option value="Index">Index</option>
+                    <option value="Forex">Forex</option>
+                    <option value="Crypto">Crypto</option>
+                    <option value="CFD">CFD</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>USD por punto y lote (size)</label>
+                  <input id="asContractSize" type="number" step="any" min="0.000001" value="1" placeholder="Ej. 1, 10, 50, 100, 1000" required /><small id="asContractSizeWarn" class="muted-p" style="display:none;color:#d97706;margin-top:2px;"></small>
+                </div>
+                <div class="field">
+                  <label>Paso de volumen</label>
+                  <input id="asTickSize" type="number" step="any" value="0.01" />
+                </div>
+                <div class="field">
+                  <label>Volumen mínimo</label>
+                  <input id="asTickValue" type="number" step="any" value="0.01" />
+                </div>
+                <div class="field">
+                  <label>Comisión USD/lote</label>
+                  <input id="asComm" type="number" step="0.01" value="0" />
+                </div>
+                <div class="field">
+                  <label>Spread típico</label>
+                  <input id="asSpread" type="number" step="any" value="0" />
+                </div>
+                <div class="field">
+                  <label>Especificación</label>
+                  <select id="asIsDefault">
+                    <option value="0">Verificada con mi broker</option>
+                    <option value="1">Valor por defecto (referencia)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field mt-6">
+                <label>Notas</label>
+                <input id="asNotes" type="text" placeholder="Notas del contrato en tu broker..." />
+              </div>
+              <div class="form-actions-end mt-12">
+                <button type="submit" class="btn-gradient">Guardar activo</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Activos Configurados</h2></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Símbolo</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>USD / punto y lote</th>
+                    <th>Comisión/lote</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="assetsTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ===================== VIEW: CONFIGURACIÓN ===================== -->
+        <section id="view-configuracion" class="view">
+          <div class="page-head">
+            <h1>Configuración</h1>
+            <span class="head-sub">Pieles visuales, respaldos locales y estado de la base de datos</span>
+          </div>
+
+          <article class="card neon-border">
+            <div class="card-head"><h2>Pieles / Temas Disponibles</h2></div>
+            <div class="theme-cards-grid" id="themeCardsGrid"></div>
+          </article>
+
+          <div class="grid-2-eq">
+            <article class="card">
+              <div class="card-head"><h2>Base de datos local</h2></div>
+              <p class="muted-p">Compatible al 100% con v0.13 / v0.14 (migraciones seguras no destructivas).</p>
+              <div class="path-box" id="cfgDbPath">Cargando ruta...</div>
+              <div class="head-actions mt-12">
+                <button type="button" class="btn-teal" id="cfgExportCsvBtn">Exportar CSV</button>
+                <button type="button" class="ghost-btn" id="cfgBackupDbBtn">Descargar backup .db</button>
+                <button type="button" class="ghost-btn" id="cfgRefreshBackupsBtn">Ver respaldos</button>
+              </div>
+              <div class="mt-12" id="cfgBackupsBox">
+                <p class="muted-p">Los respaldos diarios están en la carpeta <code>backups</code> junto a la base de datos. Puedes restaurar uno desde aquí.</p>
+                <div class="table-wrap">
+                  <table class="data-table compact" id="cfgBackupsTable">
+                    <thead>
+                      <tr><th>Archivo</th><th>Fecha</th><th>Operaciones</th><th>Tamaño</th><th></th></tr>
+                    </thead>
+                    <tbody id="cfgBackupsBody">
+                      <tr><td colspan="5" class="empty-state">Pulsa «Ver respaldos» para listar.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head"><h2>Aplicación de escritorio</h2></div>
+              <div class="cfg-brand-seal">
+                <div class="cfg-brand-seal-wrap">
+                  <div class="seraph-stage seraph-stage-cfg" role="img" aria-label="YasFroRdz">
+                    <img class="seraph-img seraph-closed" src="/assets/seraph_closed.webp" alt="YasFroRdz" />
+                    <img class="seraph-img seraph-open" src="/assets/seraph_open.webp" alt="" aria-hidden="true" />
+                  </div>
+                </div>
+                <div class="cfg-brand-seal-meta">
+                  <strong>Identidad de marca &bull; YasFroRdz</strong>
+                  <span>Serafín animado GPU &bull; pasa el cursor para abrir alas</span>
+                </div>
+              </div>
+              <p class="muted-p">YasFroRdz v0.19.7 corre 100% offline en <code>127.0.0.1</code> con Python stdlib + SQLite y ventana de escritorio Edge / pywebview.</p>
+              <div class="head-actions mt-12">
+                <button type="button" class="ghost-btn danger-hover" id="cfgShutdownBtn">Cerrar servidor local</button>
+              </div>
+            </article>
+          </div>
+
+          <article class="card mt-12">
+            <div class="card-head">
+              <h2>Versículo del día</h2>
+              <span class="head-sub">100% offline &bull; guardado en <code>ui_prefs.json</code></span>
+            </div>
+            <form id="cfgVerseForm" class="cfg-verse-form">
+              <label class="prayer-check">
+                <input type="checkbox" id="cfgShowVerse" checked />
+                <span>Mostrar versículo en el Panel</span>
+              </label>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="cfgVerseMode">Modo</label>
+                  <select id="cfgVerseMode">
+                    <option value="daily">Rotación diaria</option>
+                    <option value="fixed">Versículo fijo</option>
+                  </select>
+                </div>
+                <div class="field" id="cfgFixedVerseWrap">
+                  <label for="cfgFixedVerseSelect">Elegir versículo</label>
+                  <select id="cfgFixedVerseSelect"></select>
+                </div>
+              </div>
+              <div class="form-row-2 hidden" id="cfgCustomVerseWrap">
+                <div class="field">
+                  <label for="cfgCustomVerseText">Texto personalizado</label>
+                  <input id="cfgCustomVerseText" type="text" maxlength="400" placeholder="Escribe tu versículo o frase de fe..." />
+                </div>
+                <div class="field">
+                  <label for="cfgCustomVerseRef">Referencia</label>
+                  <input id="cfgCustomVerseRef" type="text" maxlength="80" placeholder="Ej. Salmos 46:10" />
+                </div>
+              </div>
+              <div class="head-actions">
+                <button type="submit" class="btn-teal" id="cfgVerseSaveBtn">Guardar preferencia</button>
+              </div>
+            </form>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Datalist for Assets -->
+  <datalist id="assetsDatalist"></datalist>
+
+  <!-- Day Detail Modal (Calendario) -->
+  <div id="dayModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card neon-border" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="dayModalTitle">Detalle del día</h2>
+          <span class="head-sub" id="dayModalSub"></span>
+        </div>
+        <button type="button" class="ghost-btn compact" id="dayModalCloseBtn">&times; Cerrar</button>
+      </div>
+      <div class="day-modal-stats" id="dayModalStats"></div>
+      <div class="day-modal-section">
+        <h3>Operaciones del día</h3>
+        <div class="table-wrap" id="dayModalTradesWrap"></div>
+      </div>
+      <div class="day-modal-section" id="dayModalJournalSection">
+        <div class="card-head compact">
+          <h3>Reflexión del diario</h3>
+          <button type="button" class="btn-teal" id="dayModalOpenPsyBtn">Abrir en Psicología / Diario</button>
+        </div>
+        <div id="dayModalJournalBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MT5 Read-Only Sync Modal -->
+  <div id="mt5ModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card neon-border mt5-modal-card" role="dialog" aria-modal="true" aria-labelledby="mt5ModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="mt5ModalTitle">Sincronizar MetaTrader 5 (Solo lectura)</h2>
+          <span class="head-sub">Importa operaciones cerradas desde tu terminal MT5 local sin duplicados</span>
+        </div>
+        <button type="button" class="ghost-btn compact" id="mt5ModalCloseBtn">&times; Cerrar</button>
+      </div>
+
+      <div class="mt5-security-note">
+        <strong>Modo solo lectura.</strong> YasFroRdz no guarda tu contraseña ni ejecuta, modifica o cierra órdenes.
+      </div>
+
+      <div class="mt5-status-grid" id="mt5StatusGrid">
+        <div class="mt5-stat-tile">
+          <span class="mt5-stat-lbl">Librería MetaTrader5</span>
+          <strong class="mt5-stat-val" id="mt5LibStatus">Comprobando...</strong>
+        </div>
+        <div class="mt5-stat-tile">
+          <span class="mt5-stat-lbl">Terminal MT5 abierto</span>
+          <strong class="mt5-stat-val" id="mt5TermStatus">Sin verificar</strong>
+        </div>
+        <div class="mt5-stat-tile">
+          <span class="mt5-stat-lbl">Cuenta / Broker / Balance</span>
+          <strong class="mt5-stat-val" id="mt5AccStatus">&mdash;</strong>
+        </div>
+      </div>
+
+      <div id="mt5InstallHint" class="mt5-install-hint hidden">
+        Para habilitar la lectura directa de MetaTrader 5, instala la librería opcional en tu terminal de Windows:
+        <code>pip install MetaTrader5</code>
+      </div>
+
+      <div id="mt5StatusMsg" class="mt5-status-msg muted-p"></div>
+
+      <form id="mt5SyncForm" class="mt5-form">
+        <h3>Paso 1. La cuenta abierta en MT5</h3>
+        <p class="muted-p">Es la que aparece arriba. ¿Quieres otra? Cámbiala en MetaTrader 5 y pulsa "Detectar cuenta".</p>
+        <button type="button" class="ghost-btn" id="mt5CheckBtn">Detectar cuenta</button>
+
+        <h3>Paso 2. ¿Dónde la guardo en YasFroRdz?</h3>
+        <div id="mt5AccountList"></div>
+        <div class="field hidden" id="mt5NewWrap">
+          <label for="mt5NewName">Nombre de la cuenta nueva</label>
+          <input type="text" id="mt5NewName" />
+          <label for="mt5NewBalance">Balance inicial (lo que depositaste)</label>
+          <input type="number" step="0.01" min="0" id="mt5NewBalance" />
+        </div>
+
+        <h3>Paso 3. ¿Qué operaciones traigo?</h3>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="mt5Range">Rango de operaciones cerradas</label>
+            <select id="mt5Range">
+              <option value="7">Últimos 7 días</option>
+              <option value="30" selected>Últimos 30 días</option>
+              <option value="90">Últimos 90 días</option>
+              <option value="365">Último año</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+        </div>
+        <details>
+          <summary class="muted-p">Opciones avanzadas</summary>
+          <div class="field">
+            <label for="mt5Lookback">Buscar aperturas hasta (días antes)</label>
+            <select id="mt5Lookback">
+              <option value="60">60 días</option>
+              <option value="120" selected>120 días</option>
+              <option value="180">180 días</option>
+              <option value="365">365 días</option>
+            </select>
+          </div>
+        </details>
+
+        <div class="form-row-2 hidden" id="mt5CustomDates">
+          <div class="field">
+            <label for="mt5StartDate">Desde</label>
+            <input type="date" id="mt5StartDate" />
+          </div>
+          <div class="field">
+            <label for="mt5EndDate">Hasta</label>
+            <input type="date" id="mt5EndDate" />
+          </div>
+        </div>
+
+        <div class="mt5-actions">
+          <button type="button" class="ghost-btn" id="mt5PreviewBtn">Revisar antes (no guarda)</button>
+          <button type="submit" class="btn-teal" id="mt5SyncBtn">Sincronizar ahora</button>
+        </div>
+      </form>
+
+      <div id="mt5ResultBox" class="mt5-result-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- Floating Tooltip for Equity Curve -->
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

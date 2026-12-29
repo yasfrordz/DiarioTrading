@@ -1,0 +1,5 @@
+# YasFroRdz v0.19.7 NO requiere dependencias obligatorias (100% biblioteca estandar de Python).
+# Opcional: para ventana nativa sin proceso Edge:
+# pywebview>=5.0
+# Opcional: para sincronizacion local de solo lectura con MetaTrader 5 (Windows):
+# MetaTrader5>=5.0.45
